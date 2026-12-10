@@ -298,6 +298,11 @@ for p in (x for x in pages if x["type"] == "event-pages"):
     events.append({"slug": slug, "path": p["path"], "title": title, "date": iso, "when": when,
                    "venue": ps[1] if len(ps) > 1 else None, "location": location,
                    "about": about, "image": clean_img(img)})
+# Hand-added events (not in the Wix export) live in data/raw/extra-events.json; same fields as above.
+_extra = ROOT / "data" / "raw" / "extra-events.json"
+if _extra.exists():
+    _have = {e["slug"] for e in events}
+    events.extend(x for x in json.load(open(_extra)) if x["slug"] not in _have)
 events.sort(key=lambda e: e["date"] or "")
 print("events", len(events))
 
